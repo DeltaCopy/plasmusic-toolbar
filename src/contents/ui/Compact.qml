@@ -39,6 +39,33 @@ Item {
     readonly property color foregroundColorFromImage: Kirigami.ColorUtils.tintWithAlpha(imageColor, contrastColor, .6)
     property color foregroundColor: useImageColors ? foregroundColorFromImage : Kirigami.Theme.textColor
 
+    property bool playing: player.playbackStatus === Mpris.PlaybackStatus.Playing;
+    readonly property double length: player.songLength;
+    property double value: 0;
+    property double position: player.songPosition;
+
+    Timer {
+        id: update
+        interval: 1000/1
+        running: playing
+        repeat: true
+        onTriggered: {
+            compact.value += 1000000
+            progress.width = rectangle.width * (compact.value / compact.length)
+
+        }
+    }
+
+    onPositionChanged: {
+       compact.value = compact.position
+    }
+
+    onLengthChanged: {
+        compact.value = 0
+        progress.width = 0
+        player.updatePosition()
+    }
+
     Behavior on backgroundColor {
         ColorAnimation {
             duration: Kirigami.Units.longDuration
@@ -52,6 +79,7 @@ Item {
     }
 
     Rectangle {
+        id: rectangle
         anchors.fill: parent
         color: backgroundColor
         Item {
@@ -60,8 +88,10 @@ Item {
             Rectangle {
                 id: progress
                 color: foregroundColor
-                height: horizontal ? parent.height : parent.height * (player.songPosition / player.songLength)
-                width: horizontal ? parent.width * (player.songPosition / player.songLength) : parent.width
+                //height: horizontal ? parent.height : parent.height * (player.songPosition / player.songLength)
+                height: horizontal ? parent.height : parent.height * (position / player.songLength)
+                //width: horizontal ? parent.width * (player.songPosition / player.songLength) : parent.width
+                width: horizontal ? parent.width * (compact.value / player.songLength) : parent.width
                 visible: plasmoid.configuration.mediaProgressInPanel
                 opacity: player.playbackStatus === Mpris.PlaybackStatus.Playing ? 0.15 : 0.07
             }
