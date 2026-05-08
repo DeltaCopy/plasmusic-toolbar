@@ -95,7 +95,8 @@ Item {
     PlasmaComponents3.Label {
         id: label
         visible: overflow
-        text: overflow ? (root.overflowElides && !animationRunning ? elidedMetrics.elidedText : root.textAndSpacing) : root.text
+       // text: overflow ? (root.overflowElides && !animationRunning ? elidedMetrics.elidedText : root.textAndSpacing) : root.text
+        text: overflow ? (root.overflowElides && (!root.overflow && !root.scrollingEnabled)? elidedMetrics.elidedText : root.textAndSpacing) : root.text
         color: root.textColor
         property bool animationRunning: label.x !== 0 || (!animation.paused && animation.running)
 
@@ -104,12 +105,13 @@ Item {
             running: root.overflow && root.scrollingEnabled
             paused: root.pauseScrolling && running
             from: 0
-            to: -label.implicitWidth
+            to: -label.width
             duration: root.duration
             loops: Animation.Infinite
 
             function reset() {
                 label.x = 0;
+                label.animationRunning = false
                 if (running) {
                     restart()
                 }
@@ -124,6 +126,7 @@ Item {
                 if (running && root.pauseScrolling) {
                     pause()
                 }
+                if (!paused && running) label.animationRunning = true
             }
             onToChanged: () => reset()
             onDurationChanged: () =>  reset()
